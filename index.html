@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Mel ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body id="cuerpo">
+
+    <audio id="musica-triste" src="miau-triste.mp3" preload="auto"></audio>
+    <audio id="musica-feliz" src="One Direction-What Makes You Beautiful.mp3" preload="auto"></audio>
+    <audio id="himno-america" src="Himno club America.mp3" preload="auto"></audio>
+
+    <div id="pantalla-inicio">
+        <div class="container">
+            <h1>¡Feliz día de San Valentín Mel! 🌹</h1>
+            <p>Tengo algo que decirte...</p>
+            <button class="btn" id="btn-comenzar" onclick="abrirCarta()">Abrir sobre 💌</button>
+        </div>
+    </div>
+
+    <div id="pantalla-carta" style="display: none;">
+        <div class="container">
+            <h1>Para Melissa... ✍️</h1>
+            <div id="texto-carta"></div>
+            <div id="controles-carta" style="display: none; flex-direction: column; gap: 10px; margin-top: 20px;">
+                <button class="btn" onclick="leerPregunta()">Continuar... (Bajo tu propio riesgo) ⚠️</button>
+                <button class="btn btn-secundario" onclick="finalizar()">Finalizar 🚪</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="contenido-juego" style="display: none;">
+        <div class="container" id="contenedor-final">
+            <h1 id="titulo">Tengo una pregunta para ti...</h1>
+            <p id="mensaje">¿Saldrías conmigo? ❤️</p>
+            
+            <div class="botones-container" id="botones-si-no">
+                <button id="btn-si" class="btn" onclick="aceptar()">¡SÍ!</button>
+                <button id="btn-no" class="btn" onmouseover="moverBoton(this)" onclick="moverBoton(this)">No</button>
+            </div>
+
+            <div id="seccion-cupon" style="display: none; margin-top: 20px;">
+                <div id="ticket" class="ticket">
+                    <h3>VALE POR UNA SALIDA 🎫</h3>
+                    <hr>
+                    <p>Válido para: <b>Melissa</b></p>
+                    <p>Incluye: Una salida✨<br> (sin burlas del América).</p>
+                    <small>Código: DATE-2026-MEL</small>
+                </div>
+                <button class="btn-download" onclick="descargarCupon()">Descargar Cupón 📩</button>
+                <br>
+                <button id="btn-pro" class="btn-america" onclick="activarModoPro()">Activar Versión PRO 🦅</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const textoParaEscribir = `Hola Mel, quería decirte que... <br><br>
+                Ya desde hace mucho tiempo pienso que eres una chica muy bonita, guapa,
+                hermosa y todos los adjetivos que sean de belleza🌹...
+                Te deseo exito en todas tus metas y planes a futuro, que
+                seas muy feliz... aunque le vayas
+                al América jajaja. <br><br>
+                Tienes un buen sentido del humor, muy buenos memes. <br><br>
+                Eres unica. ❤️`;
+
+        function createFallingEmoji() {
+            const emojis = ['❤️', '🌹', '💖', '✨', '🌷'];
+            const emoji = document.createElement('div');
+            emoji.classList.add('heart');
+            emoji.innerHTML = emojis[Math.floor(Math.random() * emojis.length)];
+            emoji.style.left = Math.random() * 100 + 'vw';
+            emoji.style.animationDuration = Math.random() * 3 + 2 + 's';
+            document.body.appendChild(emoji);
+            setTimeout(() => emoji.remove(), 5000);
+        }
+        setInterval(createFallingEmoji, 300);
+
+        function abrirCarta() {
+            document.getElementById('pantalla-inicio').style.display = 'none';
+            document.getElementById('pantalla-carta').style.display = 'flex';
+            efectoEscritura();
+        }
+
+        function efectoEscritura() {
+            const elemento = document.getElementById('texto-carta');
+            let i = 0;
+            function escribir() {
+                if (i < textoParaEscribir.length) {
+                    if (textoParaEscribir.substr(i, 4) === "<br>") {
+                        elemento.innerHTML += "<br>"; i += 4;
+                    } else {
+                        elemento.innerHTML += textoParaEscribir.charAt(i); i++;
+                    }
+                    setTimeout(escribir, 50);
+                } else {
+                    document.getElementById('controles-carta').style.display = 'flex';
+                }
+            }
+            escribir();
+        }
+
+        function finalizar() {
+            document.getElementById('musica-triste').play();
+            document.body.style.filter = "grayscale(100%)";
+            document.getElementById('pantalla-carta').innerHTML = `
+                <div class="container">
+                    <h1 style="font-size:3rem">The End</h1>
+                    <p>Elegiste la respuesta equivocada... 🥀</p>
+                    <button class="btn" onclick="location.reload()">Reintentar 🔄</button>
+                </div>`;
+        }
+
+        function leerPregunta() {
+            document.getElementById('pantalla-carta').style.display = 'none';
+            document.getElementById('contenido-juego').style.display = 'flex';
+        }
+
+        function moverBoton(btn) {
+            // El truco está en usar position fixed y un z-index alto
+            const width = window.innerWidth - btn.offsetWidth - 25;
+            const height = window.innerHeight - btn.offsetHeight - 25;
+            
+            const x = Math.random() * width;
+            const y = Math.random() * height;
+            
+            btn.style.position = "fixed";
+            btn.style.zIndex = "1000"; 
+            btn.style.left = x + "px";
+            btn.style.top = y + "px";
+        }
+
+        function aceptar() {
+            document.getElementById('musica-feliz').play();
+            document.getElementById('titulo').innerHTML = "¡SABÍA QUE DIRÍAS QUE SÍ! 😍";
+            document.getElementById('mensaje').innerHTML = "¡Gracias por aceptar!<br>Aquí tienes tu premio:";
+            document.getElementById('botones-si-no').style.display = 'none';
+            document.getElementById('seccion-cupon').style.display = 'block';
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+        }
+
+        function activarModoPro() {
+            document.getElementById('musica-feliz').pause();
+            document.getElementById('himno-america').play();
+            document.body.classList.add('modo-america');
+            document.getElementById('titulo').innerHTML = "¡ÓDIAME MÁS! 🦅💛💙";
+            document.getElementById('btn-pro').style.display = 'none';
+        }
+
+        function descargarCupon() {
+            const ticket = document.getElementById('ticket');
+            html2canvas(ticket).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'cupon-cita-mel.png';
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        }
+    </script>
+</body>
+</html>
